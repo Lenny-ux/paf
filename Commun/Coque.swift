@@ -123,7 +123,7 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler, WKNa
         case "jouer":
             repondre(id, jouer(base64: d["audio"] as? String ?? ""))
         case "alarme":
-            if (d["on"] as? Bool) == true { alarmeOn() } else { alarmeOff() }
+            if (d["on"] as? Bool) == true { alarmeOn(appel: (d["son"] as? String) == "appel") } else { alarmeOff() }
             repondre(id, true)
         case "vibrer":
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
@@ -147,6 +147,8 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler, WKNa
                 Camera.shared.arreter()
                 repondre(id, true)
             }
+        case "capacites":
+            repondre(id, ["appel", "camera", "maj"])
         case "reseau":
             repondre(id, ["ip": Camera.ipLocale() ?? ""])
         case "notifier":
@@ -238,8 +240,13 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler, WKNa
     }
 
     /// Sonnerie « Faire sonner » : un bip fort qui tourne en boucle (fabriqué ici, pas de fichier).
-    private func alarmeOn() {
-        if alarme == nil { alarme = try? AVAudioPlayer(data: Self.sonAlarme()) }
+    private func alarmeOn(appel: Bool = false) {
+        alarme?.stop()
+        // « Faire sonner » : bips aigus ; appel vidéo : sonnerie de téléphone plus douce
+        let motif: [(Double, Double)] = appel
+            ? [(880, 0.4), (0, 0.15), (880, 0.4), (0, 1.6)]
+            : [(1318.5, 0.12), (0, 0.05), (1760, 0.12), (0, 0.05), (2093, 0.18), (0, 0.45)]
+        alarme = try? AVAudioPlayer(data: Self.sonAlarme(motif))
         alarme?.numberOfLoops = -1
         alarme?.volume = 1
         alarme?.play()
@@ -247,10 +254,9 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler, WKNa
 
     private func alarmeOff() { alarme?.stop(); alarme?.currentTime = 0 }
 
-    private static func sonAlarme() -> Data {
+    private static func sonAlarme(_ motif: [(Double, Double)]) -> Data {
         let taux = 22050
         var echantillons = [Int16]()
-        let motif: [(Double, Double)] = [(1318.5, 0.12), (0, 0.05), (1760, 0.12), (0, 0.05), (2093, 0.18), (0, 0.45)]
         for (freq, duree) in motif {
             let n = Int(Double(taux) * duree)
             for i in 0..<n {
@@ -284,6 +290,15 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler, WKNa
     }
 
     // MARK: - Liens externes : ouverts dans Safari, jamais dans l'appli
+    // MARK: - Appel vidéo : la page de l'appli a le droit d'utiliser caméra et micro
+    // (iOS demande quand même l'autorisation une première fois).
+    @available(iOS 15.0, *)
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.grant)
+    }
+
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if let url = navigationAction.request.url, url.scheme == "http" || url.scheme == "https",
