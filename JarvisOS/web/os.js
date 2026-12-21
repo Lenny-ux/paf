@@ -114,6 +114,7 @@ function rendreAccueil() {
       <div style="flex:1"><div class="nom">JARVIS</div><div class="phrase">« Que puis-je faire pour toi ? »</div></div>
       <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#F3EEF8"/><path d="M12 7a2 2 0 0 1 2 2v3a2 2 0 0 1-4 0V9a2 2 0 0 1 2-2Zm-4 5h1.3a2.7 2.7 0 0 0 5.4 0H16a4 4 0 0 1-3.3 3.9V17h-1.4v-1.1A4 4 0 0 1 8 12Z" fill="#2A1030"/></svg>
     </button>
+    <button class="carte-appel" id="appeler-telephone"><span aria-hidden="true">📞</span><span><b>Appeler ${echapper(Reglages.get("prenom"))}</b><small>Appel vidéo sur son téléphone</small></span></button>
     <div class="duo">
       <button class="carte-raccourci bleu" data-aller-vers="maison">${icone("autre", 30).replace("currentColor", "#18BCF2").replace("currentColor", "#18BCF2")}
         <span><b>Maison</b><small>${allumes} lumière${allumes > 1 ? "s" : ""} allumée${allumes > 1 ? "s" : ""}</small></span></button>
@@ -122,6 +123,7 @@ function rendreAccueil() {
     </div>
     <h2 class="titre-section">Ma ${echapper(piece)}</h2>
     ${ids.length ? `<div class="tuiles">${ids.map(tuile).join("")}</div>` : `<div class="vide">${HA.statut === "connecte" ? "Aucun appareil trouvé pour cette pièce." : "Connexion à Home Assistant…"}</div>`}`;
+  $("#appeler-telephone").onclick = () => Appel.appeler("telephone");
   const heureEl = $("#accueil-heure");
   appuiLong(heureEl, 3000, ouvrirReglages);
 }
@@ -315,13 +317,14 @@ function activite() {
 window.peutRecharger = () => {
   const dort = !$("#veille").classList.contains("cache") || !$("#charge").classList.contains("cache");
   const occupe = !$("#sonnerie").classList.contains("cache") || !$("#talkie").classList.contains("cache") ||
-    !$("#reglages").classList.contains("cache") || !$("#repondre").classList.contains("cache") || Etat.camera || Etat.enregistrement;
+    !$("#reglages").classList.contains("cache") || !$("#repondre").classList.contains("cache") || Etat.camera || Etat.enregistrement ||
+    (typeof Appel !== "undefined" && Appel.enCours());
   return !occupe && (dort || Date.now() - Etat.derniereActivite > 60000);
 };
 function surveillerVeille() {
   if (window.__majEnAttente && window.peutRecharger()) { window.__majEnAttente = false; Natif.appel("recharger"); return; }
   const min = Number(Reglages.get("veille_minutes")) || 0;
-  if (!min || Etat.enregistrement || !$("#sonnerie").classList.contains("cache")) return;
+  if (!min || Etat.enregistrement || !$("#sonnerie").classList.contains("cache") || (typeof Appel !== "undefined" && Appel.enCours())) return;
   if (Date.now() - Etat.derniereActivite < min * 60000) return;
   if (!$("#veille").classList.contains("cache") || !$("#charge").classList.contains("cache")) { rendreCharge(); return; }
   if (Etat.batterie.en_charge) { rendreCharge(); $("#charge").classList.remove("cache"); }
@@ -438,6 +441,13 @@ async function envoyerStatut() {
   if (HA.statut !== "connecte") return;
   try { await HA.declencher("jarvis_statut", { appareil: MOI, batterie: Etat.batterie.niveau, en_charge: Etat.batterie.en_charge, ecran: Etat.ecran, heure: Date.now() }); } catch (e) {}
 }
+// Appel vidéo : réveille l'écran, coupe le direct caméra, prévient le téléphone si c'est nous qui appelons
+window.addEventListener("jarvis-appel", ev => {
+  if (ev.detail.phase === "libre") return;
+  activite(); $("#veille").classList.add("cache"); $("#charge").classList.add("cache");
+  if (Etat.camera) { cameraCoupee(); HA.declencher("jarvis_camera_pret", { de: MOI, vers: "telephone", coupe: true }).catch(() => {}); }
+});
+window.surAppelSortant = () => telephone("📞 La télécommande t'appelle", "Ouvre l'appli Jarvis pour répondre");
 function cameraCoupee() { Etat.camera = false; $("#camera-on").classList.add("cache"); }
 Natif.sur("camera", v => { if (!v || !v.on) cameraCoupee(); });
 $("#camera-couper").addEventListener("click", () => {
