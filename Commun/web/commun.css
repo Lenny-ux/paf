@@ -1,0 +1,60 @@
+/* JARVIS — styles communs (palette, orbe, éléments de base) */
+:root{
+  --fond:#07060C; --carte:rgba(255,255,255,.06); --carte-pleine:#16141F; --bord:rgba(255,255,255,.1);
+  --texte:#F3EEF8; --doux:#A49CB4; --pale:#D8D0E4; --jaune:#E2EC78; --rose:#EE8CD6; --bleu:#18BCF2;
+  --vert:#9BE8A2; --rouge:#FF7A8A; --sombre:#2A1030;
+  --degrade:linear-gradient(135deg,#E2EC78,#EE8CD6);
+  --haut:env(safe-area-inset-top,0px); --bas:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--fond);color:var(--texte);
+  font-family:"Nunito Sans",-apple-system,"SF Pro Rounded","SF Pro Text",system-ui,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+svg{flex:none}
+.cache{display:none!important}
+
+/* ---------- orbe ---------- */
+.orbe{position:relative;width:var(--t,160px);height:var(--t,160px);flex:none}
+.orbe .halo{position:absolute;inset:-30%;border-radius:50%;
+  background:radial-gradient(circle,rgba(238,140,214,.34) 0%,rgba(226,236,120,.1) 45%,transparent 68%);animation:respire 3s ease-in-out infinite}
+.orbe .coeur{position:absolute;inset:0;border-radius:42% 58% 63% 37%/41% 44% 56% 59%;
+  background:linear-gradient(135deg,#E2EC78 0%,#CFE98C 32%,#F0A6DC 70%,#EE8CD6 100%);
+  box-shadow:inset -12px -16px 32px rgba(190,70,170,.45),inset 9px 11px 26px rgba(255,255,220,.55);
+  animation:morph 8s ease-in-out infinite,tourne 22s linear infinite}
+.orbe .reflet{position:absolute;top:17%;left:22%;width:32%;height:22%;border-radius:50%;
+  background:radial-gradient(rgba(255,255,235,.75),transparent 70%)}
+@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/41% 44% 56% 59%}33%{border-radius:58% 42% 38% 62%/55% 38% 62% 45%}66%{border-radius:38% 62% 56% 44%/62% 57% 43% 38%}}
+@keyframes tourne{to{transform:rotate(360deg)}}
+@keyframes respire{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.06);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes onde{from{transform:scale(.75);opacity:.7}to{transform:scale(1.4);opacity:0}}
+@keyframes entree{from{transform:translateY(-110%);opacity:0}}
+@keyframes clignote{0%,100%{opacity:1}50%{opacity:.25}}
+.reflechit .orbe .coeur{animation-duration:2s,3s}.reflechit .orbe .halo{animation-duration:1s}
+.parle .orbe{animation:pulse .55s ease-in-out infinite}
+.ecoute .orbe .halo{animation-duration:.7s}
+
+/* ---------- éléments ---------- */
+.titre-section{font-size:13px;letter-spacing:.14em;color:var(--doux);font-weight:700;margin:22px 0 10px;text-transform:uppercase}
+.carte{border-radius:22px;background:var(--carte);border:1px solid var(--bord)}
+.bouton{height:48px;padding:0 18px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid var(--bord);font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bouton.principal{background:var(--degrade);color:var(--sombre);border:0}
+.bouton:active,.tuile:active,.puce:active{transform:scale(.97)}
+.champ{width:100%;height:50px;padding:0 16px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);
+  font-size:16px;outline:none}
+.champ:focus{border-color:rgba(238,140,214,.6)}
+textarea.champ{height:auto;padding:13px 16px;resize:none}
+.puce{flex:none;padding:9px 14px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:13px;color:var(--pale)}
+.interrupteur{width:52px;height:32px;border-radius:16px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}
+.interrupteur::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.interrupteur.on{background:var(--vert)}.interrupteur.on::after{transform:translateX(20px)}
+.lbl{display:block;font-size:13px;color:var(--doux);margin:14px 0 6px}
+.etiquette-cachee{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toast{position:fixed;left:50%;top:calc(var(--haut) + 14px);transform:translate(-50%,-160%);z-index:90;max-width:90vw;
+  padding:12px 18px;border-radius:16px;background:#221E30;border:1px solid var(--bord);font-size:14px;transition:transform .3s;
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.visible{transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:0s!important;animation-iteration-count:1!important}}
