@@ -61,7 +61,7 @@ function ajouterHisto(h) {
   rendreHistorique(); if ($("#v-talkie").classList.contains("actif")) rendreTalkie();
 }
 function ligneHisto(h, i) {
-  const ic = { message: "✉️", vocal: "🎙️", sonner: "🔔", reponse: "💬", trouvee: "✅" }[h.type] || "•";
+  const ic = { message: "✉️", vocal: "🎙️", sonner: "🔔", reponse: "💬", trouvee: "✅", appel: "📞" }[h.type] || "•";
   const titre = h.recu ? "Télécommande" : "Toi → " + ({ telecommande: "télécommande", homepod: "HomePod", tous: "toute la maison" })[h.vers || "telecommande"];
   return `<div class="histo ${h.recu ? "recu" : ""}"><span class="ic">${ic}</span><div class="corps"><b>${titre}</b><p>${echapper(h.texte)}</p><small>${ilYa(h.quand)}</small></div>
     ${h.audio ? `<button class="ecouter" data-ecouter="${i}">▶ Écouter</button>` : ""}</div>`;
@@ -242,7 +242,12 @@ $("#r-maj").addEventListener("click", async () => {
   await Reglages.enregistrer({ depot: $("#r-depot").value.trim() });
   verifierMaj($("#r-maj-etat"));
 });
-window.peutRecharger = () => $("#v-accueil").classList.contains("actif") && !Cam.ouverte && !App.enreg;
+window.peutRecharger = () => $("#v-accueil").classList.contains("actif") && !Cam.ouverte && !App.enreg && !Appel.enCours();
+$("#lancer-appel").addEventListener("click", () => { if (Cam.ouverte) aller("accueil"); Appel.appeler("telecommande"); });
+window.addEventListener("jarvis-appel", ev => {
+  if (["sonne", "appelle"].includes(ev.detail.phase) && Cam.ouverte) aller("accueil");
+  if (ev.detail.phase === "libre") ajouterHisto({ type: "appel", vers: "telecommande", texte: "Appel vidéo" });
+});
 
 function toast(t) {
   const e = $("#toast"); e.textContent = t; e.classList.add("visible");
