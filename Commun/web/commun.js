@@ -22,6 +22,11 @@ const Natif = (() => {
     enreg_fin: () => ({ erreur: "Rien n'a été enregistré." }),
     jouer: () => true, alarme: () => true, vibrer: () => true, luminosite: () => true,
     notifier: d => { console.log("[notification]", d.titre, d.texte); return true; },
+    version: () => ({ version: 0, depot: "" }),
+    maj_verifier: () => ({ etat: "erreur", detail: "Seulement dans l'appli iPhone" }),
+    recharger: () => { location.reload(); return true; },
+    camera: d => d.on ? { erreur: "La caméra marche seulement dans l'appli iPhone." } : true,
+    reseau: () => ({ ip: "" }),
   };
 
   return {
@@ -38,13 +43,32 @@ const Natif = (() => {
   };
 })();
 
+// Nouvelle version téléchargée depuis GitHub : on recharge dès que ça ne dérange pas.
+Natif.sur("maj_prete", () => {
+  if (!window.peutRecharger || window.peutRecharger()) Natif.appel("recharger");
+  else window.__majEnAttente = true;
+});
+async function verifierMaj(sortie) {
+  sortie.textContent = "Vérification…";
+  const r = await Natif.appel("maj_verifier") || {};
+  const textes = { a_jour: "✓ Déjà à jour", installee: "✓ Nouvelle version installée, rechargement…",
+    erreur: "✗ " + (r.detail || "GitHub injoignable") };
+  sortie.textContent = textes[r.etat] || "";
+  if (r.etat === "installee") setTimeout(() => Natif.appel("recharger"), 1200);
+}
+async function afficherVersion(el) {
+  const v = await Natif.appel("version") || {};
+  const d = new Date(Number(v.version || 0) * 1000);
+  el.textContent = v.version ? "Version du " + d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Version d'origine";
+}
+
 // ====================================================================== réglages
 const Reglages = {
   valeurs: {},
   defauts: {
     ha_url: "http://192.168.1.96:8123", ha_token: "", gemini_cle: "", modele: "gemini-3.5-flash",
     prenom: "Lenny", lecteur_musique: "", homepod: "", tts_entite: "", notify_telephone: "",
-    veille_minutes: 2, piece_favorite: "chambre",
+    veille_minutes: 2, piece_favorite: "chambre", depot: "Lenny-ux/paf",
   },
   async charger() { this.valeurs = Object.assign({}, this.defauts, await Natif.appel("config_lire") || {}); return this.valeurs; },
   async enregistrer(maj) { Object.assign(this.valeurs, maj); await Natif.appel("config_ecrire", { valeur: this.valeurs }); },
