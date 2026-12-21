@@ -1,0 +1,68 @@
+/* Jarvis — appli du téléphone */
+body{background:radial-gradient(120% 50% at 85% 0%,#2A1838 0%,#07060C 60%) fixed}
+main{position:fixed;inset:0}
+.vue{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--haut) + 14px) 20px calc(var(--bas) + 30px);display:none}
+.vue.actif{display:block;animation:fondu .25s ease-out}
+@keyframes fondu{from{opacity:0;transform:translateY(8px)}}
+.doux{color:var(--doux);font-size:14px;margin-top:12px}
+.entete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 18px}
+.entete h1{font-size:26px;font-weight:800}
+.petit-titre{font-size:12px;letter-spacing:.3em;font-weight:800;color:var(--rose)}
+.rond{width:44px;height:44px;border-radius:50%;background:var(--carte);border:1px solid var(--bord);display:grid;place-items:center}
+.retour{width:44px;height:44px;border-radius:50%;background:var(--carte);font-size:30px;line-height:1;padding-bottom:4px}
+.entete span{width:44px}
+
+.carte-appareil{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;background:var(--carte);border:1px solid var(--bord);margin-bottom:10px}
+.carte-appareil .infos{flex:1;min-width:0}.carte-appareil b{display:block;font-size:17px}
+.carte-appareil small{font-size:13px;color:var(--doux)}
+.carte-appareil small.ok{color:var(--vert)}.carte-appareil small.ko{color:var(--rouge)}
+.mini-telephone{width:38px;height:62px;border-radius:10px;border:2px solid #3A3450;background:#07060C;display:grid;place-items:center;flex:none}
+.mini-homepod{width:44px;height:52px;border-radius:18px;background:linear-gradient(#3A3450,#221E30);flex:none;position:relative}
+.mini-homepod::after{content:"";position:absolute;left:12px;right:12px;top:6px;height:8px;border-radius:50%;background:var(--degrade);opacity:.7}
+.batterie{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.batterie i{position:relative;width:30px;height:15px;border:2px solid currentColor;border-radius:4px}
+.batterie i::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:5px;border-radius:1px;background:currentColor}
+.batterie i b{position:absolute;left:1px;top:1px;bottom:1px;border-radius:2px;background:currentColor}
+.batterie.faible{color:var(--rouge)}.batterie.charge{color:var(--vert)}
+
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.action{padding:16px;border-radius:22px;background:var(--carte);border:1px solid var(--bord);text-align:left;display:flex;flex-direction:column;gap:4px}
+.action.grande{grid-column:1/-1;background:linear-gradient(135deg,rgba(226,236,120,.16),rgba(238,140,214,.2));border-color:rgba(238,140,214,.3)}
+.action.rouge{background:rgba(255,122,138,.09);border-color:rgba(255,122,138,.3)}
+.action b{font-size:16px;margin-top:8px}.action small{font-size:13px;color:var(--doux)}
+.pastille-ic{font-size:24px}
+.action:active{transform:scale(.97)}
+
+#historique{display:flex;flex-direction:column;gap:8px}
+.histo{display:flex;gap:12px;padding:12px 14px;border-radius:18px;background:var(--carte)}
+.histo .ic{font-size:20px}.histo .corps{flex:1;min-width:0}
+.histo b{font-size:14px}.histo p{font-size:15px;margin-top:2px;word-wrap:break-word}.histo small{font-size:12px;color:var(--doux)}
+.histo.recu{background:linear-gradient(135deg,rgba(226,236,120,.12),rgba(238,140,214,.14));border:1px solid rgba(238,140,214,.25)}
+.histo .ecouter{align-self:center;height:36px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}
+.vide{color:var(--doux);font-size:14px;padding:16px;text-align:center;border:1px dashed var(--bord);border-radius:18px}
+
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix button{flex:1 1 auto;height:46px;padding:0 14px;border-radius:16px;background:var(--carte);border:1px solid var(--bord);font-size:14px;font-weight:600}
+.choix button.choisi{background:var(--texte);color:#14111E;border-color:transparent}
+.zone{height:auto;padding:14px 16px;resize:none;line-height:1.4}
+.puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.option{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--bord)}
+.option span{flex:1}.option b{display:block;font-size:15px}.option small{font-size:13px;color:var(--doux)}
+.plein-l{width:100%;height:56px;margin-top:22px;font-size:17px}
+
+#talkie-fil{display:flex;flex-direction:column;gap:8px;margin-top:18px;min-height:120px}
+.talkie-zone{display:flex;flex-direction:column;align-items:center;margin-top:20px}
+.talkie-bouton{position:relative;width:190px;height:190px}
+.talkie-bouton span{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(238,140,214,.6);opacity:0}
+.talkie-bouton.enreg span{animation:onde 1.4s ease-out infinite}.talkie-bouton.enreg .o2{animation-delay:.7s}
+#talkie-parler{position:absolute;inset:22px;border-radius:50%;background:var(--degrade);display:grid;place-items:center;box-shadow:0 0 40px rgba(238,140,214,.45)}
+.talkie-bouton.enreg #talkie-parler{background:linear-gradient(135deg,#FF7A8A,#EE8CD6)}
+#talkie-aide{margin-top:14px;font-weight:700}
+
+.plein-ecran{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;
+  background:radial-gradient(circle at 50% 40%,#4A1A40,#07060C 70%)}
+.plein-ecran h2{font-size:26px;margin-top:30px}
+.ondes{position:relative;width:170px;height:170px;display:grid;place-items:center}
+.ondes span{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(238,140,214,.7);animation:onde 1.2s ease-out infinite}
+.ondes span+span{animation-delay:.6s;border-color:rgba(226,236,120,.6)}
+select.champ{-webkit-appearance:none;appearance:none}
