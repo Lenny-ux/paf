@@ -29,6 +29,7 @@ function aller(v) {
   $$(".vue").forEach(e => e.classList.toggle("actif", e.id === "v-" + v));
   if (v === "reglages") remplirReglages();
   if (v === "talkie") rendreTalkie();
+  if (v === "camera") ouvrirCamera(); else if (Cam.ouverte) fermerCamera();
 }
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-vue]"); if (b) aller(b.dataset.vue); });
 $("#ouvrir-reglages").addEventListener("click", () => aller("reglages"));
@@ -85,6 +86,20 @@ function ecouterEvenements() {
     if (trouvee) fermerSonnerie();
     ajouterHisto({ type: trouvee ? "trouvee" : "reponse", recu: true, texte: d.texte });
     signaler("Télécommande", d.texte);
+  });
+  HA.ecouter("jarvis_camera_pret", d => {
+    if (d.vers && d.vers !== MOI) return;
+    if (!Cam.ouverte) return;
+    clearTimeout(Cam.attente);
+    if (d.coupe) return camEtat("La télécommande a coupé la caméra.");
+    if (d.erreur) return camEtat(d.erreur);
+    Cam.arriere = !!d.arriere;
+    $("#cam-tourner").textContent = Cam.arriere ? "🔄 Caméra avant" : "🔄 Caméra arrière";
+    camEtat("Réception de l'image…");
+    const img = $("#cam-image");
+    img.onload = () => { $("#cam-voile").classList.add("cache"); $("#cam-direct").classList.remove("cache"); };
+    img.onerror = () => camEtat("Image impossible à recevoir. Ton téléphone est bien sur le même Wi-Fi ?");
+    img.src = d.url + "&t=" + Date.now();
   });
   HA.ecouter("jarvis_vocal", d => {
     if (d.vers !== MOI || !d.audio) return;
@@ -174,9 +189,37 @@ async function finParler() {
 }
 ["pointerup", "pointercancel", "pointerleave"].forEach(t => parler.addEventListener(t, finParler));
 
+// ====================================================================== caméra de la télécommande
+const Cam = { ouverte: false, arriere: false, attente: null };
+function camEtat(t) {
+  $("#cam-etat").textContent = t;
+  $("#cam-voile").classList.remove("cache"); $("#cam-direct").classList.add("cache");
+}
+function demanderCamera() {
+  $("#cam-image").removeAttribute("src");
+  camEtat("Connexion à la télécommande…");
+  clearTimeout(Cam.attente);
+  Cam.attente = setTimeout(() => camEtat("La télécommande ne répond pas. Elle est allumée, avec Jarvis OS ouvert ?"), 12000);
+  HA.declencher("jarvis_camera", { de: MOI, de_nom: Reglages.get("prenom"), vers: "telecommande", arriere: Cam.arriere })
+    .catch(e => { clearTimeout(Cam.attente); camEtat(e.message); });
+}
+function ouvrirCamera() { Cam.ouverte = true; demanderCamera(); }
+function fermerCamera() {
+  Cam.ouverte = false; clearTimeout(Cam.attente);
+  $("#cam-image").removeAttribute("src");
+  if (HA.statut === "connecte") HA.declencher("jarvis_camera", { de: MOI, vers: "telecommande", stop: true }).catch(() => {});
+}
+$("#cam-tourner").addEventListener("click", () => { Cam.arriere = !Cam.arriere; demanderCamera(); });
+$("#cam-relancer").addEventListener("click", demanderCamera);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && Cam.ouverte) fermerCamera();
+  else if (!document.hidden && $("#v-camera").classList.contains("actif") && !Cam.ouverte) ouvrirCamera();
+});
+
 // ====================================================================== réglages
 function remplirReglages() {
-  ["ha_url", "ha_token", "prenom"].forEach(k => $("#r-" + k).value = Reglages.get(k) || "");
+  ["ha_url", "ha_token", "prenom", "depot"].forEach(k => $("#r-" + k).value = Reglages.get(k) || "");
+  $("#r-maj-etat").textContent = ""; afficherVersion($("#r-version"));
   const lecteurs = Object.keys(HA.etats).filter(x => x.startsWith("media_player."));
   $("#r-homepod").innerHTML = `<option value="">— Aucun —</option>` + lecteurs.map(x => `<option value="${echapper(x)}">${echapper(HA.nom(x))}</option>`).join("");
   $("#r-homepod").value = Reglages.get("homepod") || "";
@@ -186,7 +229,7 @@ function remplirReglages() {
   $("#r-statut").textContent = { connecte: "✓ Connecté à Home Assistant", refuse: "✗ Jeton refusé", a_configurer: "Remplis l'adresse et le jeton, puis Enregistrer.", connexion: "Connexion…" }[HA.statut] || "✗ Home Assistant injoignable";
 }
 $("#r-enregistrer").addEventListener("click", async () => {
-  const maj = {}; ["ha_url", "ha_token", "prenom", "homepod", "tts_entite"].forEach(k => maj[k] = $("#r-" + k).value.trim());
+  const maj = {}; ["ha_url", "ha_token", "prenom", "homepod", "tts_entite", "depot"].forEach(k => maj[k] = $("#r-" + k).value.trim());
   const reco = maj.ha_url !== Reglages.get("ha_url") || maj.ha_token !== Reglages.get("ha_token");
   await Reglages.enregistrer(maj);
   $("#salut").textContent = "Salut " + Reglages.get("prenom");
@@ -194,6 +237,12 @@ $("#r-enregistrer").addEventListener("click", async () => {
   toast("Enregistré ✓"); aller("accueil"); rendreAccueil();
 });
 HA.surStatut.push(s => { if (s === "connecte" && $("#v-reglages").classList.contains("actif") && !$("#r-homepod").value) remplirReglages(); });
+
+$("#r-maj").addEventListener("click", async () => {
+  await Reglages.enregistrer({ depot: $("#r-depot").value.trim() });
+  verifierMaj($("#r-maj-etat"));
+});
+window.peutRecharger = () => $("#v-accueil").classList.contains("actif") && !Cam.ouverte && !App.enreg;
 
 function toast(t) {
   const e = $("#toast"); e.textContent = t; e.classList.add("visible");
