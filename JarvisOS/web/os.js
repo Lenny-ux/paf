@@ -312,7 +312,14 @@ function activite() {
   if (endormi && t === "pointerdown") { ev.preventDefault(); ev.stopPropagation(); }
   activite();
 }, true));
+window.peutRecharger = () => {
+  const dort = !$("#veille").classList.contains("cache") || !$("#charge").classList.contains("cache");
+  const occupe = !$("#sonnerie").classList.contains("cache") || !$("#talkie").classList.contains("cache") ||
+    !$("#reglages").classList.contains("cache") || !$("#repondre").classList.contains("cache") || Etat.camera || Etat.enregistrement;
+  return !occupe && (dort || Date.now() - Etat.derniereActivite > 60000);
+};
 function surveillerVeille() {
+  if (window.__majEnAttente && window.peutRecharger()) { window.__majEnAttente = false; Natif.appel("recharger"); return; }
   const min = Number(Reglages.get("veille_minutes")) || 0;
   if (!min || Etat.enregistrement || !$("#sonnerie").classList.contains("cache")) return;
   if (Date.now() - Etat.derniereActivite < min * 60000) return;
@@ -416,11 +423,27 @@ function ecouterEvenements() {
     Natif.appel("jouer", { audio: d.audio });
   });
   HA.ecouter("jarvis_ping", d => { if (pourMoi(d)) envoyerStatut(); });
+  HA.ecouter("jarvis_camera", async d => {
+    if (!pourMoi(d)) return;
+    if (d.stop) { Natif.appel("camera", { on: false }); cameraCoupee(); return; }
+    const r = await Natif.appel("camera", { on: true, arriere: !!d.arriere }) || {};
+    if (r.erreur) { cameraCoupee(); HA.declencher("jarvis_camera_pret", { de: MOI, vers: d.de || "telephone", erreur: r.erreur }).catch(() => {}); return; }
+    Etat.camera = true;
+    $("#camera-texte").textContent = `Caméra regardée par ${d.de_nom || Reglages.get("prenom")}`;
+    $("#camera-on").classList.remove("cache");
+    HA.declencher("jarvis_camera_pret", { de: MOI, vers: d.de || "telephone", url: r.url, photo: r.photo, arriere: r.arriere }).catch(() => {});
+  });
 }
 async function envoyerStatut() {
   if (HA.statut !== "connecte") return;
   try { await HA.declencher("jarvis_statut", { appareil: MOI, batterie: Etat.batterie.niveau, en_charge: Etat.batterie.en_charge, ecran: Etat.ecran, heure: Date.now() }); } catch (e) {}
 }
+function cameraCoupee() { Etat.camera = false; $("#camera-on").classList.add("cache"); }
+Natif.sur("camera", v => { if (!v || !v.on) cameraCoupee(); });
+$("#camera-couper").addEventListener("click", () => {
+  Natif.appel("camera", { on: false }); cameraCoupee();
+  HA.declencher("jarvis_camera_pret", { de: MOI, vers: "telephone", coupe: true }).catch(() => {});
+});
 function arreterSonnerie(trouvee) {
   clearTimeout(Etat.finSonnerie);
   Natif.appel("alarme", { on: false }); $("#sonnerie").classList.add("cache");
@@ -479,7 +502,8 @@ boutonTalkie.addEventListener("pointerleave", finTalkie);
 // ====================================================================== réglages
 function ouvrirReglages() {
   const v = Reglages.valeurs;
-  ["ha_url", "ha_token", "gemini_cle", "prenom", "notify_telephone", "veille_minutes"].forEach(k => $("#r-" + k).value = v[k] ?? "");
+  ["ha_url", "ha_token", "gemini_cle", "prenom", "notify_telephone", "veille_minutes", "depot"].forEach(k => $("#r-" + k).value = v[k] ?? "");
+  $("#r-maj-etat").textContent = ""; afficherVersion($("#r-version"));
   const lecteurs = Object.keys(HA.etats).filter(x => /^media_player\./.test(x));
   $("#r-lecteur_musique").innerHTML = `<option value="">— Aucune —</option>` + lecteurs.map(x => `<option value="${echapper(x)}">${echapper(HA.nom(x))}</option>`).join("");
   $("#r-lecteur_musique").value = v.lecteur_musique || "";
@@ -491,9 +515,13 @@ function ouvrirReglages() {
   $("#reglages").classList.remove("cache");
 }
 $("#r-fermer").addEventListener("click", () => $("#reglages").classList.add("cache"));
+$("#r-maj").addEventListener("click", async () => {
+  await Reglages.enregistrer({ depot: $("#r-depot").value.trim() });
+  verifierMaj($("#r-maj-etat"));
+});
 $("#r-enregistrer").addEventListener("click", async () => {
   const maj = {};
-  ["ha_url", "ha_token", "gemini_cle", "prenom", "notify_telephone", "lecteur_musique", "piece_favorite"].forEach(k => maj[k] = $("#r-" + k).value.trim());
+  ["ha_url", "ha_token", "gemini_cle", "prenom", "notify_telephone", "lecteur_musique", "piece_favorite", "depot"].forEach(k => maj[k] = $("#r-" + k).value.trim());
   maj.veille_minutes = Number($("#r-veille_minutes").value || 0);
   const reconnecter = maj.ha_url !== Reglages.get("ha_url") || maj.ha_token !== Reglages.get("ha_token");
   await Reglages.enregistrer(maj);
