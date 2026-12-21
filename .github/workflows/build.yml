@@ -33,17 +33,20 @@ jobs:
           xcodegen generate
 
       - name: Compiler (sans signature, Sideloadly signera)
+        shell: bash
         run: |
+          set -o pipefail
           for APP in JarvisOS JarvisApp; do
             xcodebuild -project Jarvis.xcodeproj -scheme "$APP" -configuration Release \
               -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 25
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)"
           done
 
       - name: Fabriquer les .ipa
         run: |
           mkdir -p sortie
           for NOM in JarvisOS Jarvis; do
+            test -f "build/Build/Products/Release-iphoneos/$NOM.app/$NOM" || { echo "::error::$NOM n'a pas été compilé"; exit 1; }
             rm -rf Payload && mkdir Payload
             cp -R "build/Build/Products/Release-iphoneos/$NOM.app" Payload/
             zip -qry "sortie/$NOM.ipa" Payload
