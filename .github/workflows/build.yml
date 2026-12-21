@@ -1,0 +1,60 @@
+name: Construire les applis iPhone
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copier la partie commune dans chaque appli
+        run: |
+          cp -f Commun/web/* JarvisOS/web/
+          cp -f Commun/web/* JarvisApp/web/
+
+      - name: Fabriquer les icônes
+        run: |
+          python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
+          python3 outils/icones.py
+
+      - name: Créer le projet Xcode
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Compiler (sans signature, Sideloadly signera)
+        run: |
+          for APP in JarvisOS JarvisApp; do
+            xcodebuild -project Jarvis.xcodeproj -scheme "$APP" -configuration Release \
+              -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 25
+          done
+
+      - name: Fabriquer les .ipa
+        run: |
+          mkdir -p sortie
+          for NOM in JarvisOS Jarvis; do
+            rm -rf Payload && mkdir Payload
+            cp -R "build/Build/Products/Release-iphoneos/$NOM.app" Payload/
+            zip -qry "sortie/$NOM.ipa" Payload
+          done
+          ls -la sortie
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: applis-jarvis
+          path: sortie/*.ipa
+
+      - name: Publier dans « Releases »
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Jarvis — version ${{ github.run_number }}
+          files: sortie/*.ipa
