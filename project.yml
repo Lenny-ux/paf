@@ -20,6 +20,8 @@ targets:
     platform: iOS
     sources:
       - Commun/Coque.swift
+      - Commun/MiseAJour.swift
+      - Commun/Camera.swift
       - path: JarvisOS/Assets.xcassets
       - path: JarvisOS/web
         type: folder
@@ -41,6 +43,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: "Jarvis t'écoute quand tu appuies sur le micro, et pour les messages vocaux."
+        NSCameraUsageDescription: "Pour que tu puisses voir la pièce depuis ton téléphone, seulement quand tu le demandes."
         NSLocalNetworkUsageDescription: "Pour parler à Home Assistant sur ton Wi-Fi."
         NSAppTransportSecurity: {NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true}
   JarvisApp:
@@ -49,6 +52,8 @@ targets:
     platform: iOS
     sources:
       - Commun/Coque.swift
+      - Commun/MiseAJour.swift
+      - Commun/Camera.swift
       - path: JarvisApp/Assets.xcassets
       - path: JarvisApp/web
         type: folder
