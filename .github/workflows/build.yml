@@ -18,6 +18,9 @@ jobs:
         run: |
           cp -f Commun/web/* JarvisOS/web/
           cp -f Commun/web/* JarvisApp/web/
+          V=$(git log -1 --format=%ct)
+          echo "$V" > JarvisOS/web/version.txt
+          echo "$V" > JarvisApp/web/version.txt
 
       - name: Fabriquer les icônes
         run: |
