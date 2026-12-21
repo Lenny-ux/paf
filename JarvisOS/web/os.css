@@ -169,3 +169,6 @@ select.champ{-webkit-appearance:none;appearance:none}
 .camera-on .point{width:10px;height:10px;border-radius:50%;background:#FF3B4E;animation:clignote 1.2s infinite}
 .camera-on button{height:34px;padding:0 14px;border-radius:17px;background:#FF7A8A;color:#2A0A10;font-weight:800}
 #reglages > *,#repondre > *{flex-shrink:0}
+.carte-appel{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px 18px;border-radius:22px;text-align:left;
+  background:rgba(52,199,89,.12);border:1px solid rgba(52,199,89,.35);font-size:26px}
+.carte-appel b{display:block;font-size:16px}.carte-appel small{display:block;font-size:13px;color:var(--doux)}
