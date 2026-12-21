@@ -6,6 +6,7 @@
 <title>Jarvis</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
 <link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="appel.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -33,7 +34,8 @@
       <button class="action grande" data-vue="message"><span class="pastille-ic">✉️</span><b>Envoyer un message</b><small>Télécommande, HomePod ou toute la maison</small></button>
       <button class="action" data-vue="talkie"><span class="pastille-ic">🎙️</span><b>Talkie-walkie</b><small>Message vocal</small></button>
       <button class="action" data-vue="camera"><span class="pastille-ic">📷</span><b>Caméra</b><small>Voir en direct</small></button>
-      <button class="action rouge large" id="faire-sonner"><span class="pastille-ic">🔔</span><b>Faire sonner</b><small>Retrouver la télécommande</small></button>
+      <button class="action" id="lancer-appel"><span class="pastille-ic">📞</span><b>Appel vidéo</b><small>Comme FaceTime</small></button>
+      <button class="action rouge" id="faire-sonner"><span class="pastille-ic">🔔</span><b>Faire sonner</b><small>Retrouver la télécommande</small></button>
     </div>
 
     <h2 class="titre-section">Historique</h2>
@@ -111,5 +113,6 @@
 <div class="toast" id="toast"></div>
 <script src="commun.js"></script>
 <script src="app.js"></script>
+<script src="appel.js"></script>
 </body>
 </html>
