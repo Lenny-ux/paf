@@ -102,10 +102,18 @@
   <label class="lbl" for="r-lecteur_musique">Enceinte pour la musique</label><select class="champ" id="r-lecteur_musique"></select>
   <label class="lbl" for="r-piece_favorite">Pièce affichée sur l'accueil</label><select class="champ" id="r-piece_favorite"></select>
   <label class="lbl" for="r-notify_telephone">Notifier ton téléphone (service HA, ex : mobile_app_iphone)</label><input class="champ" id="r-notify_telephone" autocapitalize="off" placeholder="mobile_app_…">
+  <label class="lbl" for="r-depot">Mises à jour depuis GitHub (dépôt public)</label><input class="champ" id="r-depot" autocapitalize="off" autocorrect="off" placeholder="Lenny-ux/paf">
+  <div class="rangee" style="margin-top:8px;align-items:center"><button class="bouton" id="r-maj">Vérifier les mises à jour</button><span class="doux" id="r-version"></span></div>
+  <p class="doux" id="r-maj-etat"></p>
   <label class="lbl" for="r-veille_minutes">Veille après (minutes, 0 = jamais)</label><input class="champ" id="r-veille_minutes" type="number" min="0" max="120" inputmode="numeric">
   <p class="doux" id="r-statut" style="margin-top:14px"></p>
   <div class="rangee"><button class="bouton" id="r-fermer">Fermer</button><button class="bouton principal" id="r-enregistrer">Enregistrer</button></div>
 </section>
+
+<div id="camera-on" class="camera-on cache" role="status">
+  <span class="point" aria-hidden="true"></span><span id="camera-texte">Caméra regardée depuis le téléphone</span>
+  <button id="camera-couper">Couper</button>
+</div>
 
 <div class="toast" id="toast"></div>
 
