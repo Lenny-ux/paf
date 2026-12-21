@@ -32,7 +32,8 @@
     <div class="actions">
       <button class="action grande" data-vue="message"><span class="pastille-ic">✉️</span><b>Envoyer un message</b><small>Télécommande, HomePod ou toute la maison</small></button>
       <button class="action" data-vue="talkie"><span class="pastille-ic">🎙️</span><b>Talkie-walkie</b><small>Message vocal</small></button>
-      <button class="action rouge" id="faire-sonner"><span class="pastille-ic">🔔</span><b>Faire sonner</b><small>Retrouver la télécommande</small></button>
+      <button class="action" data-vue="camera"><span class="pastille-ic">📷</span><b>Caméra</b><small>Voir en direct</small></button>
+      <button class="action rouge large" id="faire-sonner"><span class="pastille-ic">🔔</span><b>Faire sonner</b><small>Retrouver la télécommande</small></button>
     </div>
 
     <h2 class="titre-section">Historique</h2>
@@ -69,6 +70,21 @@
     </div>
   </section>
 
+  <!-- ================= CAMÉRA ================= -->
+  <section id="v-camera" class="vue">
+    <header class="entete"><button class="retour" data-vue="accueil" aria-label="Retour">‹</button><h1>Caméra</h1><span></span></header>
+    <div class="ecran-camera">
+      <img id="cam-image" alt="Image en direct de la caméra de la télécommande">
+      <div class="cam-voile" id="cam-voile"><div class="orbe" style="--t:60px"><div class="coeur"></div></div><p id="cam-etat">Connexion à la télécommande…</p></div>
+      <span class="cam-direct cache" id="cam-direct">● EN DIRECT</span>
+    </div>
+    <div class="rangee-cam">
+      <button class="bouton" id="cam-tourner">🔄 Caméra arrière</button>
+      <button class="bouton" id="cam-relancer">↻ Relancer</button>
+    </div>
+    <p class="doux">La télécommande affiche un bandeau rouge tant que tu regardes. La caméra s'éteint dès que tu quittes cet écran.</p>
+  </section>
+
   <!-- ================= RÉGLAGES ================= -->
   <section id="v-reglages" class="vue">
     <header class="entete"><button class="retour" data-vue="accueil" aria-label="Retour">‹</button><h1>Réglages</h1><span></span></header>
@@ -77,6 +93,9 @@
     <label class="lbl" for="r-prenom">Ton prénom</label><input class="champ" id="r-prenom">
     <label class="lbl" for="r-homepod">Ton HomePod</label><select class="champ" id="r-homepod"></select>
     <label class="lbl" for="r-tts_entite">Voix pour le HomePod (entité tts.)</label><select class="champ" id="r-tts_entite"></select>
+    <label class="lbl" for="r-depot">Mises à jour depuis GitHub (dépôt public)</label><input class="champ" id="r-depot" autocapitalize="off" autocorrect="off" placeholder="Lenny-ux/paf">
+    <div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="bouton" id="r-maj">Vérifier les mises à jour</button><span class="doux" id="r-version" style="margin:0"></span></div>
+    <p class="doux" id="r-maj-etat"></p>
     <p class="doux" id="r-statut"></p>
     <button class="bouton principal plein-l" id="r-enregistrer">Enregistrer</button>
   </section>
