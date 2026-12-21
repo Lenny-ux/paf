@@ -43,7 +43,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: "Jarvis t'écoute quand tu appuies sur le micro, et pour les messages vocaux."
-        NSCameraUsageDescription: "Pour que tu puisses voir la pièce depuis ton téléphone, seulement quand tu le demandes."
+        NSCameraUsageDescription: "Pour les appels vidéo, et pour que tu voies la pièce depuis ton téléphone, seulement quand tu le demandes."
         NSLocalNetworkUsageDescription: "Pour parler à Home Assistant sur ton Wi-Fi."
         NSAppTransportSecurity: {NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true}
   JarvisApp:
@@ -70,6 +70,7 @@ targets:
         UILaunchScreen: {UIColorName: ""}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSMicrophoneUsageDescription: "Pour enregistrer tes messages vocaux pour la télécommande."
+        NSMicrophoneUsageDescription: "Pour tes messages vocaux et les appels vidéo avec la télécommande."
+        NSCameraUsageDescription: "Pour les appels vidéo avec la télécommande."
         NSLocalNetworkUsageDescription: "Pour parler à Home Assistant sur ton Wi-Fi."
         NSAppTransportSecurity: {NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true}
