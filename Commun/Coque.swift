@@ -72,8 +72,24 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler, WKNa
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
         try? session.setActive(true)
-        if let url = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web") {
-            web.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        chargerPage()
+        // Mises à jour depuis GitHub : au lancement, au retour dans l'appli, et toutes les 3 h.
+        verifierMiseAJour()
+        NotificationCenter.default.addObserver(self, selector: #selector(verifierMiseAJour),
+                                               name: UIApplication.willEnterForegroundNotification, object: nil)
+        Timer.scheduledTimer(withTimeInterval: 3 * 3600, repeats: true) { [weak self] _ in self?.verifierMiseAJour() }
+        Camera.shared.surArret = { [weak self] in self?.evenement("camera", ["on": false]) }
+    }
+
+    private func chargerPage() {
+        guard let url = MiseAJour.pageAccueil() else { return }
+        let acces = url.deletingLastPathComponent()
+        web.loadFileURL(url, allowingReadAccessTo: acces)
+    }
+
+    @objc private func verifierMiseAJour() {
+        MiseAJour.verifier(mode: mode) { [weak self] etat, _ in
+            if etat == "installee" { self?.evenement("maj_prete", ["version": MiseAJour.versionActuelle]) }
         }
     }
 
@@ -115,6 +131,24 @@ final class JarvisViewController: UIViewController, WKScriptMessageHandler, WKNa
         case "luminosite":
             if let v = (d["valeur"] as? NSNumber)?.doubleValue { UIScreen.main.brightness = CGFloat(max(0.02, min(1, v))) }
             repondre(id, true)
+        case "version":
+            repondre(id, ["version": NSNumber(value: MiseAJour.versionActuelle), "depot": MiseAJour.depot()] as [String: Any])
+        case "maj_verifier":
+            MiseAJour.verifier(mode: mode) { [weak self] etat, detail in
+                self?.repondre(id, ["etat": etat, "detail": detail, "version": NSNumber(value: MiseAJour.versionActuelle)] as [String: Any])
+            }
+        case "recharger":
+            Camera.shared.arreter()
+            chargerPage()
+        case "camera":
+            if (d["on"] as? Bool) == true {
+                Camera.shared.demarrer(arriere: (d["arriere"] as? Bool) == true) { [weak self] infos in self?.repondre(id, infos) }
+            } else {
+                Camera.shared.arreter()
+                repondre(id, true)
+            }
+        case "reseau":
+            repondre(id, ["ip": Camera.ipLocale() ?? ""])
         case "notifier":
             notifier(titre: d["titre"] as? String ?? "Jarvis", texte: d["texte"] as? String ?? "")
             repondre(id, true)
