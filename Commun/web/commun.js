@@ -27,6 +27,7 @@ const Natif = (() => {
     recharger: () => { location.reload(); return true; },
     camera: d => d.on ? { erreur: "La caméra marche seulement dans l'appli iPhone." } : true,
     reseau: () => ({ ip: "" }),
+    capacites: () => ["appel"],
   };
 
   return {
