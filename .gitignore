@@ -1,0 +1,5 @@
+build/
+Payload/
+sortie/
+*.xcodeproj/
+.DS_Store
