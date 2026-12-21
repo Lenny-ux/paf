@@ -1,0 +1,70 @@
+name: Jarvis
+options:
+  bundleIdPrefix: com.lenny
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  JarvisOS:
+    type: application
+    scheme: {}
+    platform: iOS
+    sources:
+      - Commun/Coque.swift
+      - path: JarvisOS/Assets.xcassets
+      - path: JarvisOS/web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lenny.jarvisos
+        PRODUCT_NAME: JarvisOS
+    info:
+      path: JarvisOS/Info.plist
+      properties:
+        CFBundleDisplayName: Jarvis OS
+        JarvisMode: os
+        UILaunchScreen: {UIColorName: ""}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: true
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: "Jarvis t'écoute quand tu appuies sur le micro, et pour les messages vocaux."
+        NSLocalNetworkUsageDescription: "Pour parler à Home Assistant sur ton Wi-Fi."
+        NSAppTransportSecurity: {NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true}
+  JarvisApp:
+    type: application
+    scheme: {}
+    platform: iOS
+    sources:
+      - Commun/Coque.swift
+      - path: JarvisApp/Assets.xcassets
+      - path: JarvisApp/web
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.lenny.jarvis
+        PRODUCT_NAME: Jarvis
+    info:
+      path: JarvisApp/Info.plist
+      properties:
+        CFBundleDisplayName: Jarvis
+        JarvisMode: app
+        UILaunchScreen: {UIColorName: ""}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: "Pour enregistrer tes messages vocaux pour la télécommande."
+        NSLocalNetworkUsageDescription: "Pour parler à Home Assistant sur ton Wi-Fi."
+        NSAppTransportSecurity: {NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true}
