@@ -66,3 +66,11 @@ main{position:fixed;inset:0}
 .ondes span{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(238,140,214,.7);animation:onde 1.2s ease-out infinite}
 .ondes span+span{animation-delay:.6s;border-color:rgba(226,236,120,.6)}
 select.champ{-webkit-appearance:none;appearance:none}
+
+.action.large{grid-column:1/-1}
+.ecran-camera{position:relative;width:100%;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#000;border:1px solid var(--bord)}
+#cam-image{width:100%;height:100%;object-fit:cover;display:block}
+.cam-voile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0B0912;text-align:center;padding:20px}
+.cam-voile p{color:var(--pale);font-size:15px}
+.cam-direct{position:absolute;top:12px;left:12px;padding:5px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:#FF6B7A;font-size:12px;font-weight:800;letter-spacing:.05em}
+.rangee-cam{display:flex;gap:10px;margin-top:14px}.rangee-cam .bouton{flex:1}
