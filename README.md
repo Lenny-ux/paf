@@ -28,7 +28,18 @@ Pour rouvrir les réglages de la télécommande : **reste appuyé 3 s sur l'heur
 Réglages > Accessibilité > **Accès guidé** → activé, code. Ouvre Jarvis OS, **triple-clic** sur le bouton latéral → Démarrer.
 Pas besoin de toucher au verrouillage auto : l'appli garde l'écran allumé et passe en veille toute seule.
 
-## 5. Bonus Home Assistant (facultatif)
+## 5. Mises à jour sans ordinateur
+Les 2 applis vont chercher toutes seules la dernière version **sur ce dépôt GitHub** (il doit rester public),
+à l'ouverture et toutes les 3 h. La télécommande attend d'être en veille pour se recharger.
+Réglages > « Vérifier les mises à jour » pour forcer. Seuls les changements de la partie native
+(fichiers `.swift`, `project.yml`) demandent de réinstaller avec Sideloadly.
+
+## 6. Caméra de la télécommande
+Appli Jarvis du téléphone > **Caméra** : vidéo en direct de la télécommande (avant ou arrière).
+Un bandeau rouge s'affiche sur la télécommande tant que quelqu'un regarde, avec un bouton **Couper**.
+La caméra s'éteint dès qu'on quitte l'écran (et au plus tard après 10 min). Même Wi-Fi obligatoire.
+
+## 7. Bonus Home Assistant (facultatif)
 **Notifs HA sur la télécommande**, ex. dans une automatisation :
 ```yaml
 action: event
